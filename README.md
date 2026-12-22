@@ -5,7 +5,7 @@
 [![Plugin contract](https://img.shields.io/badge/contract-1.22-6b46c1.svg)](https://opencode.ai/docs/build/plugins/gui)
 [![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E4%B8%AD%E6%96%87-orange.svg)](#-localization)
 
-A GUI plugin for **OpenCode Desktop** that adds a live **Project Activity** sidebar to every session. See what the agent is actually doing while it works - streaming phase, reasoning and response snippets, tool calls, files touched, subagents, permissions, errors, cost, and token usage - in real time. Shell tool calls stay hidden from the sidebar so the feed focuses on Thinking, file activity, and other tools.
+A GUI plugin for **OpenCode Desktop** that adds a live **Project Activity** sidebar to every session. See what the agent is actually doing while it works - streaming phase, reasoning snippets, tool calls, files touched, subagents, permissions, errors, cost, and token usage - in real time. Shell tool calls and Assistant response rows stay hidden from the sidebar feed so it focuses on Thinking, file activity, and other tools.
 
 No external services, no privileged capabilities, no telemetry. The plugin only reads the local OpenCode server and renders in the app's own UI.
 
@@ -61,6 +61,7 @@ Subagents started by the session, with live status and the tool each one is curr
 - **Live status for every tool call** — running tools show a spinner and elapsed time; completed and failed tools keep their duration and status color.
 - **Tool-aware summaries** for `read`, `edit`, `write`, `multiedit`, `patch`/`apply_patch`, `grep`, `glob`, `webfetch`, `websearch`, `task`/subagents, `todowrite`, `question`, `skill`, and unknown tools.
 - **Shell calls stay hidden** — shell tool calls (`shell`/`bash`) and raw shell events are filtered out of every sidebar view (Activity feed, Now card, stats, and search), so the panel stays focused on Thinking, files, edits, subagents, and other tools. The normal Desktop chat timeline is unaffected.
+- **Assistant response rows stay hidden** — completed assistant text is used only for the Now card snippet; it never appears as an “Assistant” row in the Activity feed.
 - **Expand any row** — click to see formatted JSON input, error output, or tool output; click again to collapse.
 - **Recent history hydration** — opening the panel mid-session loads the latest 40 messages from the server so previous tool calls appear immediately, then stays live through server events.
 

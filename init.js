@@ -497,16 +497,8 @@ module.exports = plugin.defineWindow((ctx) => {
         s.textStreams.delete(key);
         s.textActiveAt = at;
         if (text.trim()) {
+          // Keep the latest text only for the Now card; do not add an Assistant row to the feed.
           s.lastText = { text: shortText(text, 600), at };
-          pushFeed(s, {
-            id: "ev:" + (++orderSeq),
-            at,
-            kind: "text",
-            titleKey: "event.assistant",
-            detail: shortText(text, 260),
-            tone: "info",
-            icon: "message-square",
-          });
         }
         notify(true);
         return;
@@ -1036,7 +1028,7 @@ module.exports = plugin.defineWindow((ctx) => {
       const s = states.get(sid);
       if (!s) continue;
       for (const item of s.feed) {
-        if (item.kind === "shell" || item.kind === "tool") continue;
+        if (item.kind === "shell" || item.kind === "tool" || item.kind === "text") continue;
         items.push(Object.assign({ key: item.id, sid }, item));
       }
     }
