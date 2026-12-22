@@ -14,10 +14,6 @@ module.exports = plugin.defineWindow((ctx) => {
   const initialRouted = Sessions.Routed();
   if (initialRouted && initialRouted.id) lastRoutedId = initialRouted.id;
 
-  searchEditor.Changed.Connect(() => {
-    notify(true);
-  });
-
   // Per-session live activity state, keyed by session id.
   // Root sessions aggregate their descendants when the panel renders.
   const states = new Map();
@@ -1564,8 +1560,10 @@ module.exports = plugin.defineWindow((ctx) => {
 
       const searchRow = ui.row({ w: "full", gap: 8, align: "center", px: 12, pb: 8 }, [
         ui.field({
+          key: "project-activity-search",
           editor: searchEditor,
           placeholder: I18n.T("search.placeholder"),
+          label: I18n.T("search.placeholder"),
           icon: "search",
           clearable: Boolean(query),
           size: "small",
@@ -1630,9 +1628,11 @@ module.exports = plugin.defineWindow((ctx) => {
         msgVersions.push(cs ? cs.version || 0 : 0);
       }
       const histRes = Server.Resource(messagePath(rootSid), "m:" + (session ? session.messagesVersion || 0 : 0));
+      const searchVersion = searchEditor.Version();
       const version = [
         rootSid,
         changed.Version(),
+        searchVersion,
         session ? session.version : 0,
         session ? session.messagesVersion : 0,
         session ? session.busy : false,
