@@ -1,0 +1,7 @@
+#:schema ../plugin.schema.json
+id = "project-activity"
+name = "Project Activity"
+version = "1.0.0"
+contract = "1.22"
+description = "Live sidebar showing what the agent is doing: tools, files, subagents, and progress."
+authors = ["local"]
