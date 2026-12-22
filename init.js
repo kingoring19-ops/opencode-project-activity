@@ -170,6 +170,12 @@ module.exports = plugin.defineWindow((ctx) => {
     return n;
   }
 
+  // Shell output is intentionally hidden from the Project Activity sidebar.
+  function isShellToolName(name) {
+    const n = String(name || "").toLowerCase();
+    return n === "shell" || n === "bash";
+  }
+
   function toolIcon(name) {
     const n = String(name || "").toLowerCase();
     if (n === "shell" || n === "bash") return "terminal";
@@ -989,6 +995,7 @@ module.exports = plugin.defineWindow((ctx) => {
       const s = states.get(sid);
       if (!s) continue;
       for (const live of s.tools.values()) {
+        if (isShellToolName(live.name)) continue;
         const key = sid + "|" + live.id;
         const hist = merged.get(key);
         if (hist) {
@@ -1003,7 +1010,7 @@ module.exports = plugin.defineWindow((ctx) => {
         }
       }
     }
-    return Array.from(merged.values());
+    return Array.from(merged.values()).filter((t) => !isShellToolName(t.name));
   }
 
   function buildFeedItems(rootSid, treeIds, mergedTools) {
@@ -1029,6 +1036,7 @@ module.exports = plugin.defineWindow((ctx) => {
       const s = states.get(sid);
       if (!s) continue;
       for (const item of s.feed) {
+        if (item.kind === "shell" || item.kind === "tool") continue;
         items.push(Object.assign({ key: item.id, sid }, item));
       }
     }

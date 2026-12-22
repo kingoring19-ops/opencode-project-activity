@@ -5,7 +5,7 @@
 [![Plugin contract](https://img.shields.io/badge/contract-1.22-6b46c1.svg)](https://opencode.ai/docs/build/plugins/gui)
 [![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E4%B8%AD%E6%96%87-orange.svg)](#-localization)
 
-A GUI plugin for **OpenCode Desktop** that adds a live **Project Activity** sidebar to every session. See what the agent is actually doing while it works — streaming phase, reasoning and response snippets, tool calls, shell commands, files touched, subagents, permissions, errors, cost, and token usage — in real time.
+A GUI plugin for **OpenCode Desktop** that adds a live **Project Activity** sidebar to every session. See what the agent is actually doing while it works - streaming phase, reasoning and response snippets, tool calls, files touched, subagents, permissions, errors, cost, and token usage - in real time. Shell tool calls stay hidden from the sidebar so the feed focuses on Thinking, file activity, and other tools.
 
 No external services, no privileged capabilities, no telemetry. The plugin only reads the local OpenCode server and renders in the app's own UI.
 
@@ -35,7 +35,7 @@ When a turn finishes, the Now card keeps the latest summary and the feed remains
 
 ### Expand a tool call
 
-Click any tool or shell row to inspect its full input, error, and output.
+Click any tool row to inspect its full input, error, and output.
 
 ![Expanded tool details](screenshots/panel-expanded.png)
 
@@ -59,7 +59,8 @@ Subagents started by the session, with live status and the tool each one is curr
 
 - **Newest-first activity feed** — new tool calls and events appear at the top, so the latest work is always in view.
 - **Live status for every tool call** — running tools show a spinner and elapsed time; completed and failed tools keep their duration and status color.
-- **Tool-aware summaries** for `shell`/`bash`, `read`, `edit`, `write`, `multiedit`, `patch`/`apply_patch`, `grep`, `glob`, `webfetch`, `websearch`, `task`/subagents, `todowrite`, `question`, `skill`, and unknown tools.
+- **Tool-aware summaries** for `read`, `edit`, `write`, `multiedit`, `patch`/`apply_patch`, `grep`, `glob`, `webfetch`, `websearch`, `task`/subagents, `todowrite`, `question`, `skill`, and unknown tools.
+- **Shell calls stay hidden** — shell tool calls (`shell`/`bash`) and raw shell events are filtered out of every sidebar view (Activity feed, Now card, stats, and search), so the panel stays focused on Thinking, files, edits, subagents, and other tools. The normal Desktop chat timeline is unaffected.
 - **Expand any row** — click to see formatted JSON input, error output, or tool output; click again to collapse.
 - **Recent history hydration** — opening the panel mid-session loads the latest 40 messages from the server so previous tool calls appear immediately, then stays live through server events.
 
@@ -67,7 +68,7 @@ Subagents started by the session, with live status and the tool each one is curr
 
 - Current **phase pill**: Working, Thinking, Writing response, Running `<tool>`, Running N tools, Waiting for permission, Waiting for your answer, Compacting context, Idle, or Error.
 - **Elapsed time** for the current turn.
-- **Active tool rows** with live detail (command, path, pattern, URL, and more).
+- **Active tool rows** with live detail (path, pattern, URL, and more).
 - **Live streaming snippet** from the current reasoning block or assistant response.
 - **Permission request** details when the agent needs approval.
 - **Error banner** when a step or turn fails.
@@ -87,10 +88,10 @@ Subagents started by the session, with live status and the tool each one is curr
 - Search box with leading search icon and built-in clear button.
 - **Case-insensitive** matching across:
   - tool display names and raw tool names
-  - tool details (commands, file paths, patterns, URLs, queries)
+  - tool details (file paths, patterns, URLs, queries)
   - full JSON tool inputs
   - error messages and tool outputs
-  - event titles, details, and raw shell commands
+  - event titles and details
   - subagent/agent labels
 - **Multi-word AND search** — all words in the query must match.
 - **Live match count** and a dedicated “No matching activity” empty state.
@@ -230,7 +231,7 @@ Relative paths resolve from the config file containing the entry.
 | Toggle panel | Click the pulse icon in the session header, run `/activity`, or search “Project Activity” in the command palette |
 | Switch panels | Use the **Activity**, **Files**, and **Agents** tabs |
 | Search activity | Focus **Search activity…** in the Activity tab; type words; clear with the × button |
-| Inspect a tool call | Click a tool/shell row to expand its input, error, and output; click again to collapse |
+| Inspect a tool call | Click a tool row to expand its input, error, and output; click again to collapse |
 | Follow live work | Watch the **Now** card and the top of the Activity feed; new items appear at the top |
 | Check files | Open **Files** to see every path read or edited with badges |
 | Check subagents | Open **Agents** to see child sessions and their current tool |
@@ -248,7 +249,7 @@ GET /api/session/{id}/message (recent history) ────┘         (events +
 Sessions service (title, status, cost, usage, children) ─────┘
 ```
 
-1. **Event tracking** — `handleEvent` listens to `session.*` and `permission.*` events. It keeps per-session state: phase, busy timer, current step, tool records keyed by tool-call id, pending shell items, message/reasoning streams, pending permissions, files, errors, and a capped feed (80 events). Updates are throttled through a `ScriptSignal` so high-frequency token deltas redraw smoothly.
+1. **Event tracking** - `handleEvent` listens to `session.*` and `permission.*` events. It keeps per-session state: phase, busy timer, current step, tool records keyed by tool-call id, message/reasoning streams, pending permissions, files, errors, and a capped feed (80 events). Shell tools and shell feed items are filtered out before rendering. Updates are throttled through a `ScriptSignal` so high-frequency token deltas redraw smoothly.
 2. **History hydration** — the panel uses `Server.Resource` to read the latest 40 messages (`GET /api/session/{id}/message?limit=40&order=desc`) and turns tool parts into feed rows. Live tool state overlays hydrated records by tool-call id, so status is always current.
 3. **Subagent aggregation** — parent/child links come from `session.created` (`parentID`) and the `Sessions` service; every view aggregates the root session and its descendants.
 4. **Rendering** — one memoized `ui.col` tree contains the header, 2×2 stats grid, Now card, tabs, search field, feed/list body, and footer. `view.Memo` uses a version built from the changed signal, session version/messages version/status, resource generation, and child session versions; unchanged frames skip JavaScript entirely.
@@ -257,6 +258,8 @@ Sessions service (title, status, cost, usage, children) ─────┘
 ### Events consumed
 
 `session.created`, `session.renamed`, `session.agent.selected`, `session.execution.started`, `session.execution.succeeded`, `session.execution.failed`, `session.execution.interrupted`, `session.idle`, `session.step.started`, `session.step.ended`, `session.step.failed`, `session.text.started`, `session.text.delta`, `session.text.ended`, `session.reasoning.started`, `session.reasoning.delta`, `session.reasoning.ended`, `session.tool.input.started`, `session.tool.input.delta`, `session.tool.input.ended`, `session.tool.called`, `session.tool.progress`, `session.tool.success`, `session.tool.failed`, `session.shell.started`, `session.shell.ended`, `session.retry.scheduled`, `session.compaction.started`, `session.compaction.ended`, `session.synthetic`, `session.usage.updated`, `session.deleted`, `permission.asked`, `permission.replied`.
+
+Shell tool calls and `session.shell.*` events are observed for lifecycle accuracy but filtered out of every sidebar view.
 
 ---
 
