@@ -31,6 +31,8 @@
   "tab.activity": "活动",
   "tab.files": "文件",
   "tab.subagents": "代理",
+  "row.openInChat": "在对话中定位",
+  "row.details": "详情",
   "search.placeholder": "搜索活动…",
   "search.results": "{{count}} 条匹配",
   "search.emptyTitle": "没有匹配的活动",

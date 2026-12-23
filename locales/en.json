@@ -31,6 +31,8 @@
   "tab.activity": "Activity",
   "tab.files": "Files",
   "tab.subagents": "Agents",
+  "row.openInChat": "Open in chat",
+  "row.details": "Details",
   "search.placeholder": "Search activity…",
   "search.results": "{{count}} matches",
   "search.emptyTitle": "No matching activity",

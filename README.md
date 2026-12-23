@@ -62,7 +62,8 @@ Subagents started by the session, with live status and the tool each one is curr
 - **Tool-aware summaries** for `read`, `edit`, `write`, `multiedit`, `patch`/`apply_patch`, `grep`, `glob`, `webfetch`, `websearch`, `task`/subagents, `todowrite`, `question`, `skill`, and unknown tools.
 - **Shell calls stay hidden** — shell tool calls (`shell`/`bash`) and raw shell events are filtered out of every sidebar view (Activity feed, Now card, stats, and search), so the panel stays focused on Thinking, files, edits, subagents, and other tools. The normal Desktop chat timeline is unaffected.
 - **Assistant response rows stay hidden** — completed assistant text is used only for the Now card snippet; it never appears as an “Assistant” row in the Activity feed.
-- **Expand any row** — click to see formatted JSON input, error output, or tool output; click again to collapse.
+- **Jump to the chat message** — click any activity row that belongs to a message (Thinking, tool calls, retries, failures) to scroll the session timeline to that message with a highlight pulse. Rows for subagents switch to the subagent's session when available.
+- **Expand any tool row** — use the chevron button on the right to see formatted JSON input, error output, or tool output; click again to collapse.
 - **Recent history hydration** — opening the panel mid-session loads the latest 40 messages from the server so previous tool calls appear immediately, then stays live through server events.
 
 ### “Now” card
@@ -232,7 +233,8 @@ Relative paths resolve from the config file containing the entry.
 | Toggle panel | Click the pulse icon in the session header, run `/activity`, or search “Project Activity” in the command palette |
 | Switch panels | Use the **Activity**, **Files**, and **Agents** tabs |
 | Search activity | Focus **Search activity…** in the Activity tab; type words; clear with the × button |
-| Inspect a tool call | Click a tool row to expand its input, error, and output; click again to collapse |
+| Jump to activity | Click an activity row (Thinking, tool call, retry, failure) to scroll the chat timeline to its message and highlight it |
+| Inspect a tool call | Click the chevron button at the right of a tool row to expand its input, error, and output; click again to collapse |
 | Follow live work | Watch the **Now** card and the top of the Activity feed; new items appear at the top |
 | Check files | Open **Files** to see every path read or edited with badges |
 | Check subagents | Open **Agents** to see child sessions and their current tool |

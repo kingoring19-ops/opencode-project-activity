@@ -6,6 +6,12 @@ module.exports = plugin.defineWindow((ctx) => {
   const Sessions = ctx.GetService("Sessions");
   const Layout = ctx.GetService("Layout");
   const I18n = ctx.GetService("I18n");
+  let Timeline = null;
+  try {
+    Timeline = ctx.GetService("Timeline");
+  } catch (e) {
+    Timeline = null;
+  }
 
   const changed = ctx.CreateSignal();
   const searchEditor = ctx.CreateEditor("");
@@ -465,6 +471,7 @@ module.exports = plugin.defineWindow((ctx) => {
           kind: "error",
           titleKey: "event.stepFailed",
           detail: msg,
+          messageId: data.assistantMessageID || "",
           tone: "danger",
           icon: "circle-x",
         });
@@ -528,6 +535,7 @@ module.exports = plugin.defineWindow((ctx) => {
             kind: "thinking",
             titleKey: "event.thinking",
             detail: shortText(text, 260),
+            messageId: data.assistantMessageID || "",
             tone: "info",
             icon: "brain",
           });
@@ -572,10 +580,12 @@ module.exports = plugin.defineWindow((ctx) => {
           startedAt: at,
           endedAt: 0,
           errorText: "",
+          messageId: "",
           progressAt: 0,
         };
         if (name !== "tool" || !tool.name) tool.name = name;
         if (input && Object.keys(input).length) tool.input = input;
+        if (data.assistantMessageID) tool.messageId = data.assistantMessageID;
         tool.status = "running";
         tool.endedAt = 0;
         if (!tool.startedAt) tool.startedAt = at;
@@ -618,10 +628,12 @@ module.exports = plugin.defineWindow((ctx) => {
             startedAt: at,
             endedAt: 0,
             errorText: "",
+            messageId: "",
             progressAt: 0,
           };
           s.tools.set(data.id, tool);
         }
+        if (data.assistantMessageID) tool.messageId = data.assistantMessageID;
         tool.status = "completed";
         tool.endedAt = at;
         tool.outputText = contentText(data.content);
@@ -655,10 +667,12 @@ module.exports = plugin.defineWindow((ctx) => {
             startedAt: at,
             endedAt: 0,
             errorText: "",
+            messageId: "",
             progressAt: 0,
           };
           s.tools.set(data.id, tool);
         }
+        if (data.assistantMessageID) tool.messageId = data.assistantMessageID;
         tool.status = "failed";
         tool.endedAt = at;
         tool.errorText = errorText(data.error) || contentText(data.content);
@@ -724,6 +738,7 @@ module.exports = plugin.defineWindow((ctx) => {
           titleKey: "event.retry",
           titleArgs: { attempt: data.attempt || 1 },
           detail: errorText(data.error),
+          messageId: data.assistantMessageID || "",
           tone: "warning",
           icon: "alert-triangle",
         });
@@ -878,6 +893,7 @@ module.exports = plugin.defineWindow((ctx) => {
         out.push({
           id: part.id || "",
           sid,
+          messageId: msg.id || "",
           name: part.name || "tool",
           input: st.input && typeof st.input === "object" ? st.input : {},
           status,
@@ -992,6 +1008,7 @@ module.exports = plugin.defineWindow((ctx) => {
           if ((!live.input || Object.keys(live.input).length === 0) && hist.input) next.input = hist.input;
           if (!live.startedAt) next.startedAt = hist.startedAt;
           if (!live.errorText) next.errorText = hist.errorText || "";
+          if (!live.messageId && hist.messageId) next.messageId = hist.messageId;
           merged.set(key, next);
         } else {
           merged.set(key, Object.assign({}, live));
@@ -1011,6 +1028,7 @@ module.exports = plugin.defineWindow((ctx) => {
         endedAt: tool.endedAt || 0,
         sid: tool.sid,
         toolId: tool.id,
+        messageId: tool.messageId || "",
         name: tool.name || "tool",
         input: tool.input || {},
         status: tool.status,
@@ -1160,13 +1178,60 @@ module.exports = plugin.defineWindow((ctx) => {
       );
     }
 
+    const messageId = item.messageId || "";
+    const navigable = Boolean(messageId) && Boolean(Timeline);
+    const targetSid = item.sid || rootSid;
+    const toggleExpanded = () => {
+      if (expandedKeys.has(item.key)) expandedKeys.delete(item.key);
+      else expandedKeys.add(item.key);
+      notify(true);
+    };
+
     const rowChildren = [
       ui.text(time, STYLE.time, { w: 54, noWrap: true }),
       running ? ui.loader({ size: 12 }) : ui.icon(iconName, { size: 13, color: iconColor }),
       ui.col({ grow: 1, gap: 2 }, colChildren),
     ];
 
-    const outerChildren = [ui.row({ w: "full", gap: 8, align: "start" }, rowChildren)];
+    const mainProps = {
+      key: "main",
+      grow: 1,
+      minW: 0,
+      gap: 8,
+      align: "start",
+    };
+    if (navigable) {
+      mainProps.cursor = "pointer";
+      mainProps.help = I18n.T("row.openInChat");
+      mainProps.onPress = view.Handler(() => {
+        try {
+          Timeline.ScrollToMessage(targetSid, messageId, { highlight: true });
+        } catch (e) {
+          console.error("project-activity scroll to message:", e);
+        }
+      });
+    } else if (expandable) {
+      mainProps.cursor = "pointer";
+      mainProps.onPress = view.Handler(toggleExpanded);
+    }
+    const mainRow = ui.row(mainProps, rowChildren);
+
+    let detailsButton = null;
+    if (expandable) {
+      detailsButton = ui.iconButton({
+        key: "details",
+        icon: expanded ? "chevron-down" : "chevron-right",
+        variant: "ghost-muted",
+        size: "small",
+        label: I18n.T("row.details"),
+        help: I18n.T("row.details"),
+        onPress: view.Handler(toggleExpanded),
+      });
+    }
+
+    const outerChildren = [
+      ui.row({ key: "line", w: "full", gap: 4, align: "start" }, [mainRow, detailsButton].filter(Boolean)),
+    ];
 
     if (expanded) {
       let block = "";
@@ -1197,16 +1262,8 @@ module.exports = plugin.defineWindow((ctx) => {
       py: 6,
       radius: 6,
       fill: expanded ? "surface-1" : undefined,
-      hover: "surface-hover",
+      hover: (navigable || expandable) ? "surface-hover" : undefined,
     };
-    if (expandable) {
-      rowProps.cursor = "pointer";
-      rowProps.onPress = view.Handler(() => {
-        if (expandedKeys.has(item.key)) expandedKeys.delete(item.key);
-        else expandedKeys.add(item.key);
-        notify(true);
-      });
-    }
     return ui.col(rowProps, outerChildren);
   }
 
