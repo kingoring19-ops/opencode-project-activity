@@ -58,6 +58,7 @@ Subagents started by the session, with live status and the tool each one is curr
 ### Live session timeline
 
 - **Newest-first activity feed** — new tool calls and events appear at the top, so the latest work is always in view.
+- **Full, wrapped activity rows** — titles and details wrap across as many lines as needed instead of truncating with an ellipsis, so Thinking snippets and tool details are readable in full.
 - **Live status for every tool call** — running tools show a spinner and elapsed time; completed and failed tools keep their duration and status color.
 - **Tool-aware summaries** for `read`, `edit`, `write`, `multiedit`, `patch`/`apply_patch`, `grep`, `glob`, `webfetch`, `websearch`, `task`/subagents, `todowrite`, `question`, `skill`, and unknown tools.
 - **Shell calls stay hidden** — shell tool calls (`shell`/`bash`) and raw shell events are filtered out of every sidebar view (Activity feed, Now card, stats, and search), so the panel stays focused on Thinking, files, edits, subagents, and other tools. The normal Desktop chat timeline is unaffected.

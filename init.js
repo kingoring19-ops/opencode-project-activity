@@ -143,13 +143,13 @@ module.exports = plugin.defineWindow((ctx) => {
 
   function errorText(err) {
     if (!err) return "";
-    if (typeof err === "string") return shortText(err, 300);
+    if (typeof err === "string") return err.trim();
     const msg = err.message || err.name || err.type;
-    if (msg) return shortText(msg, 300);
+    if (msg) return String(msg).trim();
     try {
-      return shortText(JSON.stringify(err), 300);
+      return JSON.stringify(err);
     } catch (e) {
-      return shortText(String(err), 300);
+      return String(err);
     }
   }
 
@@ -161,7 +161,7 @@ module.exports = plugin.defineWindow((ctx) => {
       if (typeof part.text === "string" && part.text.trim()) parts.push(part.text.trim());
       else if (typeof part.content === "string" && part.content.trim()) parts.push(part.content.trim());
     }
-    return shortText(parts.join(" · "), 300);
+    return parts.join(" · ");
   }
 
   function toolDisplayName(name) {
@@ -233,11 +233,11 @@ module.exports = plugin.defineWindow((ctx) => {
     }
     if (n === "grep" || n === "glob") {
       const pat = i.pattern || i.query || "";
-      return shortText(pat + (i.path ? "  " + relPath(i.path, dir) : ""), 140);
+      return String(pat) + (i.path ? "  " + relPath(i.path, dir) : "");
     }
-    if (n === "webfetch") return shortText(i.url || i.urlString || "", 140);
-    if (n === "websearch") return shortText(i.query || "", 140);
-    if (n === "task" || n === "subagent") return shortText(i.description || i.subagent_type || i.agent || i.prompt || "", 120);
+    if (n === "webfetch") return String(i.url || i.urlString || "");
+    if (n === "websearch") return String(i.query || "");
+    if (n === "task" || n === "subagent") return String(i.description || i.subagent_type || i.agent || i.prompt || "");
     if (n === "todowrite") {
       const todos = Array.isArray(i.todos) ? i.todos : [];
       const done = todos.filter((td) => td && (td.status === "completed" || td.completed)).length;
@@ -246,14 +246,14 @@ module.exports = plugin.defineWindow((ctx) => {
     if (n === "question") {
       const qs = Array.isArray(i.questions) ? i.questions : [];
       const first = qs[0];
-      return shortText((first && first.question) || i.question || "", 120);
+      return String((first && first.question) || i.question || "");
     }
-    if (n === "skill") return shortText(i.name || i.skill || "", 100);
+    if (n === "skill") return String(i.name || i.skill || "");
     const parts = [];
     for (const k of Object.keys(i)) {
       const v = i[k];
       if (v == null || typeof v === "object") continue;
-      parts.push(k + ": " + shortText(v, 50));
+      parts.push(k + ": " + String(v));
       if (parts.length >= 2) break;
     }
     return parts.join(" · ");
@@ -534,7 +534,7 @@ module.exports = plugin.defineWindow((ctx) => {
             at,
             kind: "thinking",
             titleKey: "event.thinking",
-            detail: shortText(text, 260),
+            detail: String(text).trim().slice(0, 4000),
             messageId: data.assistantMessageID || "",
             tone: "info",
             icon: "brain",
@@ -777,7 +777,7 @@ module.exports = plugin.defineWindow((ctx) => {
           at,
           kind: "info",
           titleKey: "event.synthetic",
-          detail: shortText(data.text || "", 220),
+          detail: String(data.text || "").trim(),
           tone: "info",
           icon: "info",
         });
@@ -1161,7 +1161,7 @@ module.exports = plugin.defineWindow((ctx) => {
 
     const titleRow = ui.row({ w: "full", gap: 6, align: "center" }, [
       agent ? ui.badge({ text: agent, variant: "subtle" }) : null,
-      ui.text(title, STYLE.feedTitle, { grow: 1, noWrap: true, truncate: true }),
+      ui.text(title, STYLE.feedTitle, { grow: 1, wrap: true }),
       duration ? ui.text(duration, STYLE.time, { noWrap: true }) : null,
     ].filter(Boolean));
 
@@ -1171,8 +1171,7 @@ module.exports = plugin.defineWindow((ctx) => {
         ui.text(detail, STYLE.detail, {
           mono: isTool,
           color: failed ? "status-danger" : "text-weak",
-          maxLines: expanded ? 8 : 2,
-          truncate: !expanded,
+          wrap: true,
           selectable: true,
         })
       );
